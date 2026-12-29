@@ -11,6 +11,7 @@ import type { PickerActions, PickerSnapshot } from "../src/client/picker-state.t
 function snapshot(overrides: Partial<PickerSnapshot> = {}): PickerSnapshot {
 	const base: PickerSnapshot = {
 		tier: "wide",
+		overlayEnabled: true,
 		menuOpen: false,
 		pulse: 0,
 		button: {
@@ -66,6 +67,7 @@ function Harness({
 }) {
 	const [state, setState] = useState(initial);
 	const actions = useMemo<PickerActions>(() => ({
+		setOverlayEnabled: (enabled) => setState((current) => ({ ...current, overlayEnabled: enabled })),
 		toggleMenu: () => setState((current) => ({ ...current, menuOpen: !current.menuOpen })),
 		closeMenu: () => setState((current) => ({ ...current, menuOpen: false })),
 		selectTier: (tier) => setState((current) => ({ ...current, menuOpen: false, tier })),
@@ -339,6 +341,7 @@ describe("plugin settings", () => {
 			selectTier: vi.fn(),
 			setCustomWidth: vi.fn(),
 			stepCustomWidth: vi.fn(),
+			setOverlayEnabled: vi.fn(),
 			toggleMenu: vi.fn(),
 			closeMenu: vi.fn(),
 			cancelGuide: vi.fn(),
@@ -351,6 +354,45 @@ describe("plugin settings", () => {
 			<WidthTierSettings t={t} usePicker={(select) => select(state)} actions={actions} />,
 		);
 	}
+
+	it("hides and restores the floating picker from the same settings state", () => {
+		const actions = makeActions();
+		let state = snapshot();
+		const viewFor = (t = translateFrom(zh)) => (
+			<>
+				<WidthTierSettings t={t} usePicker={(select) => select(state)} actions={actions} />
+				<WidthTierPicker usePicker={(select) => select(state)} actions={actions} />
+			</>
+		);
+		const view = render(viewFor());
+		const checkbox = screen.getByRole("checkbox", { name: zh["settings.overlay"] }) as HTMLInputElement;
+		expect(checkbox.checked).toBe(true);
+		expect(document.querySelector("#dsh-wide-toggle")).not.toBeNull();
+		fireEvent.click(checkbox);
+		expect(actions.setOverlayEnabled).toHaveBeenCalledWith(false);
+		state = snapshot({ overlayEnabled: false });
+		view.rerender(viewFor(translateFrom(en)));
+		expect(document.querySelector("#dsh-wide-toggle")).toBeNull();
+		expect(document.querySelector('[role="menu"]')).toBeNull();
+		expect(screen.getByRole("heading", { name: "Chat width" })).toBeDefined();
+		fireEvent.click(screen.getByRole("checkbox", { name: en["settings.overlay"] }));
+		expect(actions.setOverlayEnabled).toHaveBeenLastCalledWith(true);
+		state = snapshot();
+		view.rerender(viewFor());
+		expect(document.querySelector("#dsh-wide-toggle")).not.toBeNull();
+	});
+
+	it("does not change a fixed tier when the unchanged custom field loses focus to the overlay switch", () => {
+		const actions = makeActions();
+		mount(snapshot({ custom: { ...snapshot().custom, value: 1200 } }), actions);
+		const input = screen.getByRole("spinbutton", { name: zh["custom.width"] });
+		fireEvent.focus(input);
+		fireEvent.blur(input);
+		fireEvent.click(screen.getByRole("checkbox", { name: zh["settings.overlay"] }));
+		expect(actions.setCustomWidth).not.toHaveBeenCalled();
+		expect(actions.selectTier).not.toHaveBeenCalled();
+		expect(actions.setOverlayEnabled).toHaveBeenCalledWith(false);
+	});
 
 	it("renders the card heading, tier tiles, custom stepper and range hint", () => {
 		mount(snapshot(), makeActions());

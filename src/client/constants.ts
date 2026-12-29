@@ -1,6 +1,9 @@
 /** LocalStorage key holding the selected tier. */
 export const KEY = "dsh.widthTier";
 
+/** LocalStorage key for the optional floating picker (default on). */
+export const OVERLAY_KEY = "dsh.widthTierOverlay";
+
 /** Legacy key from the pre-tier releases; removed on attach. */
 export const OLD_KEY = "dsh.wide";
 

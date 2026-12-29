@@ -7,6 +7,7 @@ const mock = vi.hoisted(() => {
 	const dispose = vi.fn();
 	const source = { getSnapshot: vi.fn(), subscribe: vi.fn(() => () => {}) };
 	const actions = {
+		setOverlayEnabled: vi.fn(),
 		toggleMenu: vi.fn(),
 		closeMenu: vi.fn(),
 		selectTier: vi.fn(),

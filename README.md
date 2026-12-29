@@ -45,6 +45,7 @@ sidebar, so selecting it can widen the column and change its own value.
 - The plugin's settings page (Plugins → Width tiers → Settings) offers the same
   tier tiles, custom width field and − / + steppers; changes are persisted and
   apply when you return to a conversation.
+- The floating picker is enabled by default; uncheck **Show floating width picker** in the Settings card to hide it without resetting your chosen width or disabling native drag handles. The preference is remembered.
 - On first install a one-time hint points at the picker and keeps the button
   fully visible until dismissed.
 - A native drag closes an open menu, and the settled width is announced through

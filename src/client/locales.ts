@@ -4,6 +4,7 @@ export const NS = "width-tiers";
 /** Simplified Chinese dictionary (the key-set source of truth). */
 export const zh = {
 	"settings.width": "对话宽度",
+	"settings.overlay": "显示浮动宽度选择器",
 	"settings.description": "选择对话内容的宽度档位，或输入自定义像素宽度；修改会立即应用并记住。",
 	"settings.tiers": "宽度档位",
 	"settings.customHint": "可设置 {min}–{max}px，按回车或移开焦点后生效。",
@@ -32,6 +33,7 @@ export type CopyKey = keyof typeof zh;
 /** English dictionary, checked complete against the zh key set. */
 export const en: Record<CopyKey, string> = {
 	"settings.width": "Chat width",
+	"settings.overlay": "Show floating width picker",
 	"settings.description": "Choose a content width tier or enter a custom pixel width; changes apply immediately and are remembered.",
 	"settings.tiers": "Width tiers",
 	"settings.customHint": "Set {min}–{max}px; press Enter or leave the field to apply.",
@@ -57,6 +59,7 @@ export const en: Record<CopyKey, string> = {
 /** Japanese dictionary, checked complete against the zh key set. */
 export const ja: Record<CopyKey, string> = {
 	"settings.width": "会話の幅",
+	"settings.overlay": "フローティング幅セレクターを表示",
 	"settings.description": "会話内容の幅をプリセットから選ぶか、ピクセル単位で入力します。変更はすぐに反映され、記憶されます。",
 	"settings.tiers": "幅プリセット",
 	"settings.customHint": "{min}–{max}px で設定できます。Enter キーを押すか、フォーカスを外すと適用されます。",
@@ -82,6 +85,7 @@ export const ja: Record<CopyKey, string> = {
 /** Spanish dictionary, checked complete against the zh key set. */
 export const es: Record<CopyKey, string> = {
 	"settings.width": "Ancho del chat",
+	"settings.overlay": "Mostrar selector de ancho flotante",
 	"settings.description": "Elige un nivel de ancho del contenido o introduce un ancho personalizado en píxeles; los cambios se aplican al instante y se recuerdan.",
 	"settings.tiers": "Niveles de ancho",
 	"settings.customHint": "Configura entre {min} y {max}px; pulsa Intro o sal del campo para aplicar.",
@@ -107,6 +111,7 @@ export const es: Record<CopyKey, string> = {
 /** French dictionary, checked complete against the zh key set. */
 export const fr: Record<CopyKey, string> = {
 	"settings.width": "Largeur de la conversation",
+	"settings.overlay": "Afficher le sélecteur de largeur flottant",
 	"settings.description": "Choisissez un palier de largeur du contenu ou saisissez une largeur personnalisée en pixels ; les modifications s'appliquent immédiatement et sont mémorisées.",
 	"settings.tiers": "Paliers de largeur",
 	"settings.customHint": "Valeurs de {min} à {max}px ; appuyez sur Entrée ou quittez le champ pour appliquer.",
@@ -132,6 +137,7 @@ export const fr: Record<CopyKey, string> = {
 /** German dictionary, checked complete against the zh key set. */
 export const de: Record<CopyKey, string> = {
 	"settings.width": "Chatbreite",
+	"settings.overlay": "Schwebende Breitenauswahl anzeigen",
 	"settings.description": "Wähle eine Breitenstufe für den Chat-Inhalt oder gib eine benutzerdefinierte Breite in Pixeln ein; Änderungen werden sofort übernommen und gespeichert.",
 	"settings.tiers": "Breitenstufen",
 	"settings.customHint": "Werte von {min} bis {max}px; Enter drücken oder das Feld verlassen, um zu übernehmen.",
@@ -157,6 +163,7 @@ export const de: Record<CopyKey, string> = {
 /** Russian dictionary, checked complete against the zh key set. */
 export const ru: Record<CopyKey, string> = {
 	"settings.width": "Ширина чата",
+	"settings.overlay": "Показывать плавающий переключатель ширины",
 	"settings.description": "Выберите уровень ширины содержимого чата или введите свою ширину в пикселях; изменения применяются сразу и запоминаются.",
 	"settings.tiers": "Уровни ширины",
 	"settings.customHint": "Допустимо {min}–{max}px; нажмите Enter или покиньте поле, чтобы применить.",
@@ -182,6 +189,7 @@ export const ru: Record<CopyKey, string> = {
 /** Brazilian Portuguese dictionary, checked complete against the zh key set. */
 export const pt: Record<CopyKey, string> = {
 	"settings.width": "Largura da conversa",
+	"settings.overlay": "Mostrar seletor flutuante de largura",
 	"settings.description": "Escolha um nível de largura do conteúdo do chat ou informe uma largura personalizada em pixels; as alterações são aplicadas na hora e lembradas.",
 	"settings.tiers": "Níveis de largura",
 	"settings.customHint": "Configure entre {min} e {max}px; pressione Enter ou saia do campo para aplicar.",

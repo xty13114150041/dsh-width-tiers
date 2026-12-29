@@ -12,6 +12,7 @@ import {
 	KEYBOARD_INSET_VAR,
 	NOMINAL_WIDTH_PX,
 	OLD_KEY,
+	OVERLAY_KEY,
 	READY_TIMEOUT_MS,
 	ROOT_RETRY_MAX_MS,
 	ROOT_RETRY_MIN_MS,
@@ -87,8 +88,9 @@ export function createWidthTiers(options: WidthTiersOptions): WidthTiersControll
 
 	let snapshot: PickerSnapshot;
 	let menuOpen = false;
+	let overlayEnabled = readOverlayEnabled();
 	let pulseSeq = 0;
-	let hintVisible = shouldShowFirstRunHint();
+	let hintVisible = overlayEnabled && shouldShowFirstRunHint();
 	let hintTimer: number | null = null;
 
 	let guideActive = false;
@@ -165,6 +167,14 @@ export function createWidthTiers(options: WidthTiersOptions): WidthTiersControll
 			return customPx === null ? undefined : String(Math.round(customPx));
 		}
 		return String(NOMINAL_WIDTH_PX[tier]);
+	}
+
+	function readOverlayEnabled(): boolean {
+		try {
+			return window.localStorage.getItem(OVERLAY_KEY) !== "off";
+		} catch {
+			return true;
+		}
 	}
 
 	/* The first-run hint appears once for a fresh install (no recorded tier or
@@ -327,6 +337,7 @@ export function createWidthTiers(options: WidthTiersOptions): WidthTiersControll
 		});
 		return {
 			tier,
+			overlayEnabled,
 			menuOpen,
 			pulse: pulseSeq,
 			button: {
@@ -411,19 +422,16 @@ export function createWidthTiers(options: WidthTiersOptions): WidthTiersControll
 		if (tier === "custom" && readNumber(CUSTOM_KEY) === null) return;
 		const targetPx = tierTargetPx(tier, root.offsetWidth, readNumber(CUSTOM_KEY));
 		if (targetPx === null) {
-			/* standard: hand the width back to the app default. The app's width
-			 * preference is cleared as well; standard is deliberately the reset
-			 * to the app's default width. */
-			if (root.style.getPropertyValue(USER_WIDTH_VAR) !== "" || preferenceOwned) {
-				root.style.removeProperty(USER_WIDTH_VAR);
-				try {
-					window.localStorage.removeItem(APP_PREF_KEY);
-				} catch {
-					/* ignore */
-				}
-				preferenceOwned = false;
-				preferenceWritten = null;
+			/* Standard is an explicit reset, even if a previous native width
+			 * preference has not yet reached the mounted root. */
+			root.style.removeProperty(USER_WIDTH_VAR);
+			try {
+				window.localStorage.removeItem(APP_PREF_KEY);
+			} catch {
+				/* ignore */
 			}
+			preferenceOwned = false;
+			preferenceWritten = null;
 			return;
 		}
 		const laidOut = root.offsetWidth > 0;
@@ -536,7 +544,7 @@ export function createWidthTiers(options: WidthTiersOptions): WidthTiersControll
 		guideActive = true;
 		guideDragging = false;
 		guideHandle = null;
-		body().setAttribute(GUIDE_ATTR, "custom");
+		if (overlayEnabled) body().setAttribute(GUIDE_ATTR, "custom");
 		guideMode = "hint";
 		guideText = t("guide.hint");
 		announcement = guideText;
@@ -558,7 +566,7 @@ export function createWidthTiers(options: WidthTiersOptions): WidthTiersControll
 		guideActive = true;
 		guideDragging = true;
 		guideHandle = handle ?? null;
-		body().setAttribute(GUIDE_ATTR, "custom");
+		if (overlayEnabled) body().setAttribute(GUIDE_ATTR, "custom");
 		guideMode = "live";
 		guideText = guideValueText();
 		guideStyle = computeGuideStyle();
@@ -675,9 +683,36 @@ export function createWidthTiers(options: WidthTiersOptions): WidthTiersControll
 	document.addEventListener("pointerup", onHandlePointerUp, true);
 	document.addEventListener("pointercancel", onHandlePointerCancel, true);
 
+	function setOverlayEnabled(enabled: boolean, persist = true): void {
+		if (overlayEnabled === enabled) return;
+		overlayEnabled = enabled;
+		if (persist) {
+			try {
+				window.localStorage.setItem(OVERLAY_KEY, enabled ? "on" : "off");
+			} catch {
+				/* storage unavailable: keep the current session usable */
+			}
+		}
+		if (!enabled) {
+			menuOpen = false;
+			dismissHint();
+			body().removeAttribute(GUIDE_ATTR);
+			/* Cancel an abandoned menu-opened guide, but let native dragging
+			 * continue uninterrupted so the width can still be recorded. */
+			if (guideActive && !guideDragging) endGuide(true);
+		} else if (guideActive && guideDragging) {
+			body().setAttribute(GUIDE_ATTR, "custom");
+		}
+		emit();
+	}
+
 	/* ---- user actions (dispatched by the React picker) ---- */
 	const actions: PickerActions = {
+		setOverlayEnabled(enabled): void {
+			setOverlayEnabled(enabled);
+		},
 		toggleMenu(): void {
+			if (!overlayEnabled) return;
 			if (!menuOpen) dismissHint();
 			menuOpen = !menuOpen;
 			emit();
@@ -692,7 +727,7 @@ export function createWidthTiers(options: WidthTiersOptions): WidthTiersControll
 			menuOpen = false;
 			/* Custom before the first drag has no width of its own: open the
 			 * right-edge guide instead of applying a value. */
-			if (tier === "custom" && readNumber(CUSTOM_KEY) === null) {
+			if (overlayEnabled && tier === "custom" && readNumber(CUSTOM_KEY) === null) {
 				beginCustomGuide();
 				return;
 			}
@@ -809,7 +844,11 @@ export function createWidthTiers(options: WidthTiersOptions): WidthTiersControll
 	/* Tier changes from another tab: adopt the stored tier without writing
 	 * localStorage again (that would loop). */
 	const onStorage = (e: StorageEvent): void => {
-		if (!e || e.key !== KEY) return;
+		if (e.key === OVERLAY_KEY) {
+			setOverlayEnabled(e.newValue !== "off", false);
+			return;
+		}
+		if (e.key !== KEY) return;
 		const next = e.newValue;
 		if (typeof next !== "string") return;
 		const found = TIERS.find((tier) => tier.id === next);

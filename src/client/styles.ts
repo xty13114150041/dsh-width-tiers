@@ -68,6 +68,11 @@ body[data-ds-dark-theme] .dshwt-settings {
 	letter-spacing: .01em; color: var(--dshwt-text); text-wrap: balance;
 }
 .dshwt-settings-desc { margin: 0; font-size: 12px; line-height: 1.55; color: var(--dshwt-text-3); }
+.dshwt-settings-overlay {
+	display: flex; align-items: center; gap: 8px; margin-bottom: 16px;
+	color: var(--dshwt-text-2); font-weight: 600; cursor: pointer;
+}
+.dshwt-settings-overlay input { accent-color: var(--dshwt-brand); flex: none; margin: 0; }
 .dshwt-settings-group { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .dshwt-settings-label { font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--dshwt-text-2); }
 .dshwt-settings-tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 8px; }

@@ -45,6 +45,8 @@ export interface PickerGuideState {
 /** Immutable render snapshot published by the width-tier controller. */
 export interface PickerSnapshot {
 	tier: TierId;
+	/** Show the existing floating controls (settings remains available either way). */
+	overlayEnabled: boolean;
 	menuOpen: boolean;
 	/** Increments on every tier selection so the button can replay its ring. */
 	pulse: number;
@@ -88,6 +90,7 @@ export interface PickerSource {
 
 /** User actions the React picker dispatches; all state lives in the controller. */
 export interface PickerActions {
+	setOverlayEnabled(enabled: boolean): void;
 	toggleMenu(): void;
 	closeMenu(): void;
 	selectTier(tier: TierId): void;

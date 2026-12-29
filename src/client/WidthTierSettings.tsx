@@ -65,6 +65,15 @@ export function WidthTierSettings({ usePicker, actions, t }: WidthTierSettingsPr
 				</div>
 			</header>
 
+			<label className="dshwt-settings-overlay">
+				<input
+					type="checkbox"
+					checked={state.overlayEnabled}
+					onChange={(event) => actions.setOverlayEnabled(event.target.checked)}
+				/>
+				<span>{t("settings.overlay")}</span>
+			</label>
+
 			<div className="dshwt-settings-group">
 				<div className="dshwt-settings-label" id={tiersLabelId}>{t("settings.tiers")}</div>
 				<div className="dshwt-settings-tiers" role="group" aria-labelledby={tiersLabelId}>
@@ -115,7 +124,9 @@ export function WidthTierSettings({ usePicker, actions, t }: WidthTierSettingsPr
 							placeholder={t("value.custom.unset")}
 							aria-describedby={hintId}
 							onChange={(event) => setDraft(event.target.value)}
-							onBlur={commitWidth}
+							onBlur={() => {
+								if (draft !== (customValue === null ? "" : String(customValue))) commitWidth();
+							}}
 							onKeyDown={(event) => {
 								if (event.key === "Enter") {
 									event.preventDefault();

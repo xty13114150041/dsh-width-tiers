@@ -46,6 +46,10 @@ function LevelIcon({ tier }: { tier: TierId }) {
  */
 export function WidthTierPicker({ usePicker, actions }: WidthTierPickerProps) {
 	const state = usePicker((snapshot) => snapshot);
+	return state.overlayEnabled ? <WidthTierPickerView state={state} actions={actions} /> : null;
+}
+
+function WidthTierPickerView({ state, actions }: { state: PickerSnapshot; actions: PickerActions }) {
 	const buttonRef = useRef<HTMLButtonElement>(null);
 	const menuRef = useRef<HTMLDivElement>(null);
 	const wrapperRef = useRef<HTMLDivElement>(null);

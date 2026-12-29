@@ -11,6 +11,7 @@ import {
 	GUIDE_ATTR,
 	HINT_KEY,
 	KEY,
+	OVERLAY_KEY,
 	TIER_ATTR,
 } from "../src/client/constants.ts";
 import { en, zh, type CopyKey } from "../src/client/locales.ts";
@@ -241,6 +242,62 @@ describe("width tiers controller", () => {
 		expect(root.style.getPropertyValue("--dsh-chat-user-width")).toBe("");
 		expect(localStorage.getItem(APP_PREF_KEY)).toBeNull();
 		expect(c.source.getSnapshot().tier).toBe("standard");
+	});
+
+	it("keeps the floating picker enabled by default and persists its independent visibility", () => {
+		const c = makeController();
+		expect(c.source.getSnapshot().overlayEnabled).toBe(true);
+		c.actions.selectTier("wide");
+		c.actions.toggleMenu();
+		c.actions.setOverlayEnabled(false);
+		expect(c.source.getSnapshot()).toMatchObject({ overlayEnabled: false, menuOpen: false, tier: "wide" });
+		expect(localStorage.getItem(OVERLAY_KEY)).toBe("off");
+		expect(root.style.getPropertyValue("--dsh-chat-user-width")).toBe("1280px");
+		c.dispose();
+		controller = undefined;
+		const again = makeController();
+		expect(again.source.getSnapshot()).toMatchObject({ overlayEnabled: false, tier: "wide" });
+		again.actions.setOverlayEnabled(true);
+		expect(again.source.getSnapshot().overlayEnabled).toBe(true);
+		expect(localStorage.getItem(OVERLAY_KEY)).toBe("on");
+	});
+
+	it("keeps native drag width recording working with the overlay hidden", () => {
+		const c = makeController();
+		c.actions.setOverlayEnabled(false);
+		handle.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
+		expect(document.body.getAttribute(GUIDE_ATTR)).toBeNull();
+		root.style.setProperty("--dsh-chat-user-width", "1200px");
+		handle.dispatchEvent(new MouseEvent("pointerup", { bubbles: true }));
+		expect(localStorage.getItem(CUSTOM_KEY)).toBe("1200");
+		expect(c.source.getSnapshot().tier).toBe("custom");
+	});
+
+	it("synchronizes overlay visibility across tabs", () => {
+		const c = makeController();
+		window.dispatchEvent(new StorageEvent("storage", { key: OVERLAY_KEY, newValue: "off" }));
+		expect(c.source.getSnapshot().overlayEnabled).toBe(false);
+		window.dispatchEvent(new StorageEvent("storage", { key: OVERLAY_KEY, newValue: "on" }));
+		expect(c.source.getSnapshot().overlayEnabled).toBe(true);
+	});
+
+	it("resets a newly persisted native preference even before the mounted root publishes it", () => {
+		const c = makeController();
+		localStorage.setItem(APP_PREF_KEY, "1250");
+		expect(root.style.getPropertyValue("--dsh-chat-user-width")).toBe("");
+		c.actions.selectTier("standard");
+		expect(localStorage.getItem(APP_PREF_KEY)).toBeNull();
+	});
+
+	it("closes an unfinished menu guide when hiding the overlay", () => {
+		const c = makeController();
+		c.actions.selectTier("wide");
+		c.actions.selectTier("custom");
+		expect(c.source.getSnapshot().guide.active).toBe(true);
+		c.actions.setOverlayEnabled(false);
+		expect(c.source.getSnapshot()).toMatchObject({ overlayEnabled: false, tier: "wide" });
+		expect(c.source.getSnapshot().guide.active).toBe(false);
+		expect(document.body.getAttribute(GUIDE_ATTR)).toBeNull();
 	});
 
 	it("opens the first-use custom guide and restores the previous tier on cancel", () => {
